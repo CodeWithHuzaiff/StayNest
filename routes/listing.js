@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
-const { listingValidation, isLoggedIn, isAuthor } = require("../middleware.js");
+const { listingValidation, isLoggedIn, isAuthor } = require("../utils/middleware.js");
 const listingController = require("../controllers/listing.js");
 const multer=require("multer")
 const {storage}=require("../cloudConfig.js")

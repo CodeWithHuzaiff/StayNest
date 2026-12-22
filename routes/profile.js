@@ -4,7 +4,7 @@ const wrapAsync = require("../utils/wrapAsync.js");
 const ExpressError = require("../utils/ExpressError.js");
 const Profile = require("../models/profile.js");
 const User = require("../models/user.js");
-const { isLoggedIn } = require("../middleware.js");
+const { isLoggedIn } = require("../utils/middleware.js");
 
 // contacts route (public developer contact card)
 router.get(
