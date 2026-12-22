@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Listing = require("./models/listing");
 const Review = require("./models/review.js");
 const ExpressError = require("./utils/ExpressError.js");
@@ -21,12 +22,20 @@ module.exports.saveRedirectUrl = (req, res, next) => {
 
 module.exports.isAuthor = async (req, res, next) => {
   const { id } = req.params;
-  let listing = await Listing.findById(id);
-
-  if (!listing.author._id.equals(res.locals.currentUser._id)) {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    req.flash("error", "Listing Not Found!");
+    return res.redirect("/listings");
+  }
+  const listing = await Listing.findById(id);
+  if (!listing) {
+    req.flash("error", "Listing Not Found!");
+    return res.redirect("/listings");
+  }
+  if (!listing.author || !listing.author.equals(res.locals.currentUser._id)) {
     req.flash("error", "You aren't the owner of Listing!");
     return res.redirect(`/listings/${id}`);
   }
+  req.listing = listing;
   next();
 };
 module.exports.listingValidation = (req, res, next) => {
@@ -50,12 +59,19 @@ module.exports.reviewValidation = (req, res, next) => {
 };
 
 module.exports.isReviewAuthor = async (req, res, next) => {
-    const { id,reviewId } = req.params;
-    let review = await Review.findById(reviewId);
-  
-    if (!review.author._id.equals(res.locals.currentUser._id)) {
-      req.flash("error", "You aren't the owner of Review!");
-      return res.redirect(`/listings/${id}`);
-    }
-    next();
-  };
+  const { id, reviewId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(reviewId)) {
+    req.flash("error", "Review Not Found!");
+    return res.redirect(`/listings/${id}`);
+  }
+  const review = await Review.findById(reviewId);
+  if (!review) {
+    req.flash("error", "Review Not Found!");
+    return res.redirect(`/listings/${id}`);
+  }
+  if (!review.author || !review.author.equals(res.locals.currentUser._id)) {
+    req.flash("error", "You aren't the owner of Review!");
+    return res.redirect(`/listings/${id}`);
+  }
+  next();
+};

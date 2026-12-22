@@ -7,7 +7,6 @@ const mongoose = require("mongoose");
 const initData = require("./data.js");
 
 const Listing = require("../models/listing.js");
-const Profile = require("../models/profile.js");
 
 async function main() {
   await mongoose.connect(process.env.ATLASDB_URL);

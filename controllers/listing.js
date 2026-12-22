@@ -1,12 +1,16 @@
+const mongoose = require("mongoose");
 const Listing = require("../models/listing.js");
+const { cloudinary } = require("../cloudConfig.js");
 //setup the Geocoding
-const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
-const mapToken=process.env.MAP_TOKEN;
+const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
+const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
 // INDEX
-module.exports.index = async (req, res, next) => {
-  const listings = await Listing.find();
+module.exports.index = async (req, res) => {
+  const listings = await Listing.find()
+    .select("title description price location country image author")
+    .lean();
   res.render("index.ejs", { listings });
 };
 
@@ -17,78 +21,100 @@ module.exports.renderNewForm = (req, res) => {
 
 // CREATE
 module.exports.createListing = async (req, res) => {
-  let responce=await geocodingClient.forwardGeocode({ //forwardGeocode (query to coordinates)
-    query: req.body.listing.location,
-    limit: 1 //by default 5 coordinates
-  })
-    .send()
+  const response = await geocodingClient
+    .forwardGeocode({
+      query: req.body.listing.location,
+      limit: 1,
+    })
+    .send();
 
-  let url=req.file.path;
-  let filename=req.file.filename;
-  const { title, description, price, location, country } =
-    req.body.listing;
+  if (!response.body.features || response.body.features.length === 0) {
+    if (req.file && req.file.filename) {
+      await cloudinary.uploader.destroy(req.file.filename).catch(() => {});
+    }
+    req.flash("error", "Location not found. Please enter a more specific location.");
+    return res.redirect("/listings/new");
+  }
+
+  const { title, description, price, location, country } = req.body.listing;
   const data = new Listing({
     title,
     description,
-    image: {
-      filename,
-      url,
-    },
     price,
     location,
     country,
+    author: req.user._id,
+    geometry: response.body.features[0].geometry,
   });
-  data.author = req.user._id;
-  data.geometry = responce.body.features[0].geometry;
-  let SL=await data.save();
-  console.log(SL);
-  
-  req.flash("success", "Listing Created Successfully!!"); //flash msg
+
+  if (req.file) {
+    data.image = {
+      filename: req.file.filename,
+      url: req.file.path,
+    };
+  }
+
+  await data.save();
+
+  req.flash("success", "Listing Created Successfully!!");
   res.redirect("/listings");
 };
 
-//Show
-module.exports.showListing = async (req, res, next) => {
+// SHOW
+module.exports.showListing = async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    req.flash("error", "Listing Not Found");
+    return res.redirect("/listings");
+  }
+
   const attach = await Listing.findById(id)
     .populate({
       path: "reviews",
       populate: {
         path: "author",
+        select: "username",
       },
     })
-    .populate("author");
+    .populate("author", "username");
+
   if (!attach) {
-    //attach is an individual listing
     req.flash("error", "Listing Not Found");
     return res.redirect("/listings");
   }
 
-  res.render("show.ejs", { attach });
+  res.render("show.ejs", { attach, useMap: true });
 };
 
-//Edit
-module.exports.editListing = async (req, res, next) => {
-  const { id } = req.params;
-  const target = await Listing.findById(id);
+// EDIT
+module.exports.editListing = async (req, res) => {
+  const target = req.listing || (await Listing.findById(req.params.id));
   if (!target) {
-    //target is an individual listing
     req.flash("error", "Listing Not Found");
     return res.redirect("/listings");
   }
 
-  let originalImageUrl=target.image.url;
-  originalImageUrl=originalImageUrl.replace("/upload","/upload/h_300,w_250")
+  let originalImageUrl = (target.image && target.image.url) || "";
+  if (
+    originalImageUrl.includes("res.cloudinary.com") &&
+    originalImageUrl.includes("/upload/")
+  ) {
+    originalImageUrl = originalImageUrl.replace("/upload/", "/upload/h_300,w_250/");
+  }
 
-  res.render("edit.ejs", { target ,originalImageUrl});
+  res.render("edit.ejs", { target, originalImageUrl });
 };
 
-
-//update
+// UPDATE
 module.exports.updateListing = async (req, res) => {
   const { id } = req.params;
-  const { title, description, imageUrl, price, location, country } =
-    req.body.listing;
+  const existing = req.listing || (await Listing.findById(id));
+  if (!existing) {
+    req.flash("error", "Listing Not Found");
+    return res.redirect("/listings");
+  }
+
+  const { title, description, price, location, country } = req.body.listing;
   const updateData = {
     title,
     description,
@@ -97,36 +123,53 @@ module.exports.updateListing = async (req, res) => {
     country,
   };
 
-  if (imageUrl && imageUrl.trim() !== "") {
+  if (location !== existing.location || country !== existing.country) {
+    const response = await geocodingClient
+      .forwardGeocode({
+        query: `${location}, ${country}`,
+        limit: 1,
+      })
+      .send();
+
+    if (response.body.features && response.body.features.length > 0) {
+      updateData.geometry = response.body.features[0].geometry;
+    }
+  }
+
+  let oldImageFilename = null;
+  if (typeof req.file !== "undefined") {
+    if (
+      existing.image &&
+      existing.image.filename &&
+      existing.image.filename !== "listingimage"
+    ) {
+      oldImageFilename = existing.image.filename;
+    }
     updateData.image = {
-      filename: "listingimage",
-      url: imageUrl,
+      url: req.file.path,
+      filename: req.file.filename,
     };
   }
 
-  let listing=await Listing.findByIdAndUpdate(id, updateData, {
+  await Listing.findByIdAndUpdate(id, updateData, {
     runValidators: true,
     new: true,
   });
 
-  if(typeof req.file !== "undefined"){
-    let url=req.file.path;
-    let filename=req.file.filename;
-  
-    listing.image={url,filename};
-  
-    await listing.save()
+  if (oldImageFilename) {
+    await cloudinary.uploader.destroy(oldImageFilename).catch((err) => {
+      console.error("Failed to remove old Cloudinary image:", err.message);
+    });
   }
 
-
-  req.flash("success", "Listing Updated Successfully!!"); //flash msg
+  req.flash("success", "Listing Updated Successfully!!");
   res.redirect(`/listings/${id}`);
 };
 
-//Delete
-module.exports.deleteListing =async (req, res, next) => {
-    const { id } = req.params;
-    let delList = await Listing.findByIdAndDelete(id);
-    req.flash("success", "Listing Deleted Successfully!"); //flash msg
-    res.redirect("/listings");
-  }
+// DELETE
+module.exports.deleteListing = async (req, res) => {
+  const { id } = req.params;
+  await Listing.findByIdAndDelete(id);
+  req.flash("success", "Listing Deleted Successfully!");
+  res.redirect("/listings");
+};

@@ -1,6 +1,5 @@
 const express = require("express");
 const router = express.Router();
-const Listing = require("../models/listing.js");
 const wrapAsync = require("../utils/wrapAsync.js");
 const { listingValidation, isLoggedIn, isAuthor } = require("../middleware.js");
 const listingController = require("../controllers/listing.js");
@@ -13,9 +12,9 @@ router
   .route("/")
   .get(wrapAsync(listingController.index))
   .post(
-      isLoggedIn,
-      listingValidation,
-      upload.single("listing[imageUrl]"),
+    isLoggedIn,
+    upload.single("listing[imageUrl]"),
+    listingValidation,
     wrapAsync(listingController.createListing)
   );
 

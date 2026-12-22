@@ -27,55 +27,35 @@ app.set("view engine", "ejs");
 app.engine("ejs", ejsMate);
 app.set("views", path.join(__dirname, "views"));
 
-app.use(express.static(path.join(__dirname, "/public")));
+app.use(express.static(path.join(__dirname, "public"), { maxAge: "1d" }));
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static("public"));
 app.use(methodOverride("_method"));
 
-const dbUrl=process.env.ATLASDB_URL
+const dbUrl = process.env.ATLASDB_URL;
 
-const PORT = 8080;
-
-async function startServer() {
-  try {
-    await mongoose.connect(dbUrl);
-    console.log("MongoDB Atlas connected");
-
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-
-  } catch (err) {
-    console.error("MongoDB connection failed:", err);
-  }
-}
-
-startServer();
+const PORT = process.env.PORT || 8080;
 
 const store = MongoStore.create({
-  mongoUrl:dbUrl,
-  crypto:{
-    secret:process.env.SECRET,
+  mongoUrl: dbUrl,
+  crypto: {
+    secret: process.env.SECRET,
   },
-  touchAfter:24*3600,//seconds
-})
-store.on("error",()=>{
-  console.log("Error in mongo store",err);
-  
-})
+  touchAfter: 24 * 3600, // seconds
+});
+store.on("error", (err) => {
+  console.log("Error in mongo store", err);
+});
 
-
-const sessionOptions={
+const sessionOptions = {
   store,
-  secret:process.env.SECRET,
-  resave:false,
-  saveUninitialized:true,//if true prevent empty sessions to save 
-  cookie:{
-    expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
+  secret: process.env.SECRET,
+  resave: false,
+  saveUninitialized: false, // prevent saving empty sessions for unauthenticated visitors
+  cookie: {
     maxAge: 7 * 24 * 60 * 60 * 1000,
-    httpOnly:true,
+    httpOnly: true,
   },
-}
+};
 
 app.use(session(sessionOptions));
 app.use(flash());
@@ -97,17 +77,6 @@ app.use((req,res,next)=>{
   res.locals.currentUser=req.user;
   next();
 })
-
-app.get("/demouser",async (req,res)=>{
-  let fakeUser=new User({
-    email:"huzaif@gmail.com",
-    username:"huzaif123",
-  })
-  let regUser= await User.register(fakeUser,"hellohuzaif");
-  res.send(regUser)
-  
-})
-
 
 //Routings
 app.use("/listings",listingRouter);
@@ -132,4 +101,20 @@ app.use((err, req, res, next) => {
   const { status = 500, message = "Something went wrong" } = err;
   res.status(status).render("error.ejs", { message });
 });
+
+async function startServer() {
+  try {
+    await mongoose.connect(dbUrl);
+    console.log("MongoDB Atlas connected");
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (err) {
+    console.error("MongoDB connection failed:", err);
+    process.exit(1);
+  }
+}
+
+startServer();
 

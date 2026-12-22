@@ -14,7 +14,7 @@
         <h1 class="lux-title"><%= attach.title %></h1>
 
         <div class="lux-author">
-          Hosted by <strong><%= attach.author.username  || "unknown"%></strong>
+          Hosted by <strong><%= attach.author ? attach.author.username : "unknown" %></strong>
         </div>
 
         <p class="lux-description"><%= attach.description %></p>
@@ -27,11 +27,12 @@
       <!-- Sticky Action Bar -->
       <div class="lux-sticky-bar">
         <div class="lux-sticky-price">
-          ₹ <%= attach.price.toLocaleString("en-IN") %>
+          ₹ <%= attach.price != null ? attach.price.toLocaleString("en-IN") : "N/A" %>
           <span>/ night</span>
         </div>
 
         <div class="lux-sticky-actions">
+          <% if (currentUser && attach.author && currentUser._id.equals(attach.author._id)) { %>
           <form method="get" action="/listings/<%= attach._id %>/edit">
             <button class="lux-btn lux-primary">Edit</button>
           </form>
@@ -42,6 +43,7 @@
           >
             <button class="lux-btn lux-danger">Delete</button>
           </form>
+          <% } %>
 
           <form method="get" action="/listings">
             <button class="lux-btn lux-neutral">Back</button>
@@ -97,21 +99,23 @@
         <div class="lux-review-list">
           <% if (!attach.reviews || attach.reviews.length === 0) { %>
           <p class="lux-empty">No reviews yet.</p>
-          <% } else { %> <% for(review of attach.reviews){ %>
+          <% } else { %> <% for (let review of attach.reviews) { %>
           <div class="lux-review-item">
-            <strong><%= review.author.username %></strong>
+            <strong><%= review.author ? review.author.username : "unknown" %></strong>
             <p
               class="starability-result"
               data-rating="<%= review.rating %>"
             ></p>
             <p><%= review.comment %></p>
 
+            <% if (currentUser && review.author && currentUser._id.equals(review.author._id)) { %>
             <form
               method="post"
               action="/listings/<%= attach._id %>/review/<%= review._id %>?_method=DELETE"
             >
               <button class="lux-delete-mini">Delete</button>
             </form>
+            <% } %>
           </div>
           <% } %> <% } %>
         </div>
@@ -122,12 +126,12 @@
   <!-- MAP -->
   <section class="lux-map">
     <h2>Where You'll Be</h2>
-    <div 
-    id="map"
-    data-token="<%= process.env.MAP_TOKEN %>"
-    data-listing='<%- JSON.stringify(attach) %>'>
-  </div>
+    <div id="map" data-token="<%= process.env.MAP_TOKEN %>"></div>
   </section>
 </section>
 
+<script id="map-data" type="application/json"><%- JSON.stringify({
+  location: attach.location,
+  coordinates: attach.geometry && attach.geometry.coordinates ? attach.geometry.coordinates : null
+}).replace(/</g, "\\u003c") %></script>
 <script src="/js/map.js"></script>

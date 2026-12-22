@@ -17,7 +17,7 @@
     <div class="listings">
       <% for(let i = 0; i < listings.length; i++) { %>
       <div class="listing-card">
-        <img src="<%= listings[i].image.url %>" alt="Listing image" />
+        <img src="<%= listings[i].image && listings[i].image.url ? listings[i].image.url : '' %>" alt="Listing image" loading="lazy" />
 
         <div class="card-content">
           <h2>
@@ -33,7 +33,7 @@
           </div>
 
           <div class="price">
-            ₹ <%= listings[i].price.toLocaleString("en-IN") %> / night
+            ₹ <%= listings[i].price != null ? listings[i].price.toLocaleString("en-IN") : "N/A" %> / night
           </div>
 
           <div class="actions">
@@ -42,6 +42,7 @@
               View Listing
             </a>
 
+            <% if (currentUser && listings[i].author && String(currentUser._id) === String(listings[i].author)) { %>
             <!-- Edit + Delete row -->
             <div class="action-row">
               <form method="get" action="/listings/<%= listings[i]._id %>/edit">
@@ -55,6 +56,7 @@
                 <button class="delete-btn">Delete</button>
               </form>
             </div>
+            <% } %>
           </div>
         </div>
       </div>

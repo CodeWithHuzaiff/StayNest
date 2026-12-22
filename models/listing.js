@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 const Review = require("./review");
-const { required } = require("joi");
+const { cloudinary } = require("../cloudConfig");
 
 
 const listSchema = new mongoose.Schema({
@@ -51,9 +51,16 @@ const listSchema = new mongoose.Schema({
   }
 });
 
-listSchema.post("findOneAndDelete",async(listing)=>{
-  if(listing){
-    await Review.deleteMany({_id:{$in:listing.reviews}})
+listSchema.post("findOneAndDelete", async (listing) => {
+  if (listing) {
+    await Review.deleteMany({ _id: { $in: listing.reviews } });
+    if (listing.image && listing.image.filename && listing.image.filename !== "listingimage") {
+      try {
+        await cloudinary.uploader.destroy(listing.image.filename);
+      } catch (err) {
+        console.error("Failed to delete Cloudinary image:", err.message);
+      }
+    }
   }
 });
 

@@ -1,49 +1,56 @@
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, "../.env") });
 const mongoose = require("mongoose");
 const Listing = require("../models/listing");
-const { data: sampleListings } = require("../init/data.js");
+const sampleListings = require("../init/data.js");
 
 const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
 const geocoder = mbxGeocoding({ accessToken: process.env.MAP_TOKEN });
 
-const dbUrl=process.env.ATLASDB_URL
-
-mongoose.connect(dbUrl)
-  .then(() => console.log("Mongo connected"))
-  .catch(err => console.log(err));
+const dbUrl = process.env.ATLASDB_URL;
 
 async function seedDB() {
-  await Listing.deleteMany({});
-  console.log("Old listings removed");
+  try {
+    await mongoose.connect(dbUrl);
+    console.log("Mongo connected");
 
-  for (let listing of sampleListings) {
-    try {
-      const geoData = await geocoder.forwardGeocode({
-        query: `${listing.location}, ${listing.country}`,
-        limit: 1
-      }).send();
+    await Listing.deleteMany({});
+    console.log("Old listings removed");
 
-      if (!geoData.body.features.length) {
-        console.log("No geocode result for:", listing.location);
-        continue;
+    for (const listing of sampleListings) {
+      try {
+        const geoData = await geocoder
+          .forwardGeocode({
+            query: `${listing.location}, ${listing.country}`,
+            limit: 1,
+          })
+          .send();
+
+        if (!geoData.body.features.length) {
+          console.log("No geocode result for:", listing.location);
+          continue;
+        }
+
+        const geometry = geoData.body.features[0].geometry;
+
+        const newListing = new Listing({
+          ...listing,
+          geometry,
+        });
+
+        await newListing.save();
+        console.log("Saved:", listing.location);
+      } catch (err) {
+        console.error("Error with:", listing.location, err.message);
       }
-
-      const geometry = geoData.body.features[0].geometry;
-
-      const newListing = new Listing({
-        ...listing,
-        geometry
-      });
-
-      await newListing.save();
-      console.log("Saved:", listing.location);
-    } catch (err) {
-      console.error("Error with:", listing.location, err.message);
     }
-  }
 
-  mongoose.connection.close();
-  console.log("Seeding complete");
+    console.log("Seeding complete");
+  } catch (err) {
+    console.error("Seed failed:", err);
+  } finally {
+    await mongoose.connection.close();
+  }
 }
 
 seedDB();
