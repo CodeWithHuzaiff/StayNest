@@ -1,4 +1,5 @@
 <% layout('layouts/boilerplate') %>
+<% block('styles').append('<link rel="stylesheet" href="/css/new.css?v=2" />') %>
 
 <div class="new-page">
   <div class="form-card">
@@ -32,9 +33,10 @@
       </div>
 
       <!-- Image -->
-      <div>
+      <div class="mb-3">
         <label for="image">Upload Image</label>
         <input
+          id="image"
           type="file"
           name="listing[imageUrl]"
           placeholder="Upload Image"

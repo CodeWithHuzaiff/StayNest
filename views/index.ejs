@@ -1,19 +1,38 @@
 <% layout('layouts/boilerplate') %>
+<% block('styles').append('<link rel="stylesheet" href="/css/index.css?v=2" />') %>
 
 <div class="listings-page">
   <div class="listings-container">
     <div class="header">
       <div class="page-title">
+        <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+        <i class="fa-solid fa-magnifying-glass"></i>
+        Results for "<%= searchQuery %>"
+        <% } else { %>
         <i class="fa-solid fa-fire"></i>
         Trending listing
+        <% } %>
       </div>
-      
 
       <form method="get" action="/listings/new">
         <button class="new-btn">StayNest Your home</button>
       </form>
     </div>
 
+    <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+    <div class="search-meta">
+      <span><%= totalListings %> <%= totalListings === 1 ? 'listing' : 'listings' %> found</span>
+      <a href="/listings" class="clear-search-link">Clear search</a>
+    </div>
+    <% } %>
+
+    <% if (listings.length === 0) { %>
+    <div class="empty-state">
+      <h2>No listings found</h2>
+      <p>Try a different destination, city, or listing name.</p>
+      <a href="/listings" class="view-btn" style="max-width: 220px; margin: 1rem auto 0;">View all listings</a>
+    </div>
+    <% } else { %>
     <div class="listings">
       <% for(let i = 0; i < listings.length; i++) { %>
       <div class="listing-card">
@@ -62,5 +81,31 @@
       </div>
       <% } %>
     </div>
+    <% } %>
+
+    <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+    <% const querySuffix = (typeof searchQuery !== 'undefined' && searchQuery) ? `&q=${encodeURIComponent(searchQuery)}` : ''; %>
+    <nav class="pagination-bar" aria-label="Listings pagination">
+      <% if (currentPage > 1) { %>
+      <a href="/listings?page=<%= currentPage - 1 %><%= querySuffix %>" class="page-link-btn">Previous</a>
+      <% } else { %>
+      <span class="page-link-btn disabled">Previous</span>
+      <% } %>
+
+      <% for (let p = 1; p <= totalPages; p++) { %>
+      <a
+        href="/listings?page=<%= p %><%= querySuffix %>"
+        class="page-link-btn <%= p === currentPage ? 'active' : '' %>"
+        <%= p === currentPage ? 'aria-current="page"' : '' %>
+      ><%= p %></a>
+      <% } %>
+
+      <% if (currentPage < totalPages) { %>
+      <a href="/listings?page=<%= currentPage + 1 %><%= querySuffix %>" class="page-link-btn">Next</a>
+      <% } else { %>
+      <span class="page-link-btn disabled">Next</span>
+      <% } %>
+    </nav>
+    <% } %>
   </div>
 </div>

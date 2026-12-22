@@ -1,64 +1,69 @@
 /* Entire error page wrapper */
 .error-page {
-    min-height: 80vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: linear-gradient(135deg, #f5f6fa, #eef1f6);
+  min-height: calc(100vh - 68px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1rem;
+  background: linear-gradient(135deg, #f5f6fa, #eef1f6);
+}
+
+/* Card */
+.error-box {
+  background: #ffffff;
+  padding: 2.5rem 2.2rem;
+  border-radius: 24px;
+  border: 1px solid rgba(229, 231, 235, 0.9);
+  text-align: center;
+  box-shadow: 0 24px 55px rgba(15, 23, 42, 0.1);
+  max-width: 430px;
+  width: 100%;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+/* Title */
+.error-box h1 {
+  font-family: "Poppins", sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ef4444;
+  margin-bottom: 0.75rem;
+}
+
+/* Message */
+.error-box p {
+  font-size: 1rem;
+  color: #4b5563;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+/* Button */
+.error-btn {
+  display: inline-block;
+  text-decoration: none;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: #fff;
+  padding: 0.7rem 1.7rem;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.error-btn:hover {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+}
+
+/* Small animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
-  
-  /* Card */
-  .error-box {
-    background: #ffffff;
-    padding: 32px 40px;
-    border-radius: 12px;
-    text-align: center;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
-    max-width: 420px;
-    width: 100%;
-    animation: fadeIn 0.4s ease-in-out;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
-  
-  /* Title */
-  .error-box h1 {
-    font-size: 2rem;
-    color: #e74c3c;
-    margin-bottom: 12px;
-  }
-  
-  /* Message */
-  .error-box p {
-    font-size: 1rem;
-    color: #555;
-    margin-bottom: 22px;
-    line-height: 1.5;
-  }
-  
-  /* Button */
-  .error-btn {
-    display: inline-block;
-    text-decoration: none;
-    background: #3498db;
-    color: #fff;
-    padding: 10px 22px;
-    border-radius: 6px;
-    font-weight: 600;
-    transition: background 0.2s ease, transform 0.2s ease;
-  }
-  
-  .error-btn:hover {
-    background: #2980b9;
-    transform: translateY(-2px);
-  }
-  
-  /* Small animation */
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
+}

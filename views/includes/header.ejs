@@ -7,13 +7,19 @@
       </div>
 
       <div class="sn-nav-center">
-        <div class="sn-search">
-          <span>Anywhere</span>
-          <span class="sn-dot"></span>
-          <span>Any week</span>
-          <span class="sn-dot"></span>
-          <span>Add guests</span>
-        </div>
+        <form action="/listings" method="GET" class="sn-search" role="search">
+          <input
+            type="text"
+            name="q"
+            class="sn-search-input"
+            placeholder="Search destination, city, or listing..."
+            value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+            aria-label="Search listings"
+          />
+          <button type="submit" class="sn-search-btn" aria-label="Search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </form>
       </div>
 
       <div class="sn-nav-right">

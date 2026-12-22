@@ -1,10 +1,11 @@
 <% layout('layouts/boilerplate') %>
+<% block('styles').append('<link rel="stylesheet" href="/css/contacts.css?v=2" />') %>
     <div class="contact-page">
       <div class="contact-card">
         <h1>Contact</h1>
   
         <p class="name"><%= user.name %></p>
-        <p class="role">Full-Stack Web Developer</p>
+        <p class="role"><%= user.role || "Full-Stack Web Developer" %></p>
   
         <div class="contact-info">
           <p>
@@ -23,7 +24,7 @@
         </div>
   
         <p class="note">
-          Open to learning opportunities and collaborations.
+          <%= user.note || "Open to learning opportunities and collaborations." %>
         </p>
       </div>
     </div>

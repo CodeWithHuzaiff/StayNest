@@ -1,10 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
-
 /* Base */
 .lux-show {
   background: radial-gradient(circle at top, #f8fafc, #eef2f7);
-  font-family: Inter, sans-serif;
-  padding: 3rem 2rem;
+  font-family: "Inter", sans-serif;
+  padding: 2.5rem 2rem 3.5rem;
 }
 
 /* Layout */
@@ -161,20 +159,39 @@
 
 .lux-form textarea {
   width: 100%;
-  padding: 0.8rem;
+  min-height: 96px;
+  padding: 0.85rem 1rem;
   border-radius: 16px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  font-size: 0.94rem;
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lux-form textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
 }
 
 .lux-submit {
-  margin-top: 0.7rem;
-  margin-bottom: 0.7rem;
-  width: 50%;
-  padding: 0.7rem;
+  margin-top: 0.75rem;
+  margin-bottom: 1.2rem;
+  width: 100%;
+  padding: 0.75rem;
   border-radius: 999px;
   background: #111827;
   color: #fff;
+  font-weight: 600;
   border: none;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.lux-submit:hover {
+  background: #1f2937;
+  transform: translateY(-1px);
 }
 
 .lux-delete-mini {

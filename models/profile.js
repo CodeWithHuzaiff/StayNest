@@ -1,14 +1,13 @@
 const mongoose = require("mongoose");
 
-let profileSchema=new mongoose.Schema({
-    name:String,
-    email:String,
-    password:String,
-    phone:String,
-    location:String,
-})
+const profileSchema = new mongoose.Schema({
+  name: String,
+  role: String,
+  email: String,
+  phone: String,
+  note: String,
+});
 
-
-const Profile=new mongoose.model("profile",profileSchema);
+const Profile = mongoose.model("profile", profileSchema);
 module.exports = Profile;
 

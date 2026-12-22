@@ -1,13 +1,17 @@
-<% if(success && success.length) {%>
-<div class="alert alert-success alert-dismissible fade show" role="alert">
-    <%= success %>
+<% if ((success && success.length) || (error && error.length)) { %>
+<div class="sn-flash-container">
+  <% if (success && success.length) { %>
+  <div class="alert alert-success alert-dismissible fade show sn-flash" role="alert">
+    <span><i class="fa-solid fa-circle-check me-2"></i><%= success %></span>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
-<% }%>
+  </div>
+  <% } %>
 
-<% if(error && error.length) {%>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <%= error %>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    <% }%>
+  <% if (error && error.length) { %>
+  <div class="alert alert-danger alert-dismissible fade show sn-flash" role="alert">
+    <span><i class="fa-solid fa-circle-exclamation me-2"></i><%= error %></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  <% } %>
+</div>
+<% } %>

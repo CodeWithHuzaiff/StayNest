@@ -1,4 +1,5 @@
 <% layout('layouts/boilerplate') %>
+<% block('styles').append('<link rel="stylesheet" href="/css/edit.css?v=2" />') %>
 
 <div class="edit-page">
   <div class="edit-card">
@@ -38,17 +39,20 @@
         <div class="valid-feedback">Looks good!</div>
       </div>
 
-    <!-- image -->
-      <div class="mb-3">
-        Original Listing Image <br>
-        <img height="200" width="250" src="<%= originalImageUrl %>" alt="">
+      <!-- image -->
+      <div class="mb-3 edit-image-preview">
+        <label>Current Image</label>
+        <img src="<%= originalImageUrl %>" alt="Current listing image" />
       </div>
 
-      <input
-        type="file"
-        name="listing[imageUrl]"
-        placeholder="Enter Image URL"
-      />
+      <div class="mb-3">
+        <label for="image">Replace Image</label>
+        <input
+          id="image"
+          type="file"
+          name="listing[imageUrl]"
+        />
+      </div>
 
       <!-- Price -->
       <div class="mb-3">

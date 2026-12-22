@@ -1,4 +1,5 @@
 <% layout('layouts/boilerplate') %>
+<% block('styles').append('<link rel="stylesheet" href="/css/profileEdit.css?v=2" />') %>
 
 <div class="sn-profile-edit-page">
   <div class="sn-profile-edit-card">
@@ -11,23 +12,23 @@
       novalidate
     >
       <label>Name</label>
-      <input type="text" name="name" value="<%= user.name %>" required />
+      <input type="text" name="name" value="<%= user.name || '' %>" required />
 
       <label>Email</label>
-      <input type="email" name="email" value="<%= user.email %>" disabled />
+      <input type="email" name="email" value="<%= user.email || '' %>" disabled />
 
       <label>Phone</label>
-      <input type="text" name="phone" value="<%= user.phone %>" required />
+      <input type="text" name="phone" value="<%= user.phone || '' %>" required />
 
       <label>Location</label>
       <input
         type="text"
         name="location"
-        value="<%= user.location %>"
+        value="<%= user.location || '' %>"
         required
       />
       <div>
-        <label>Password</label>
+        <label>Current Password</label>
         <input class="form-control" type="password" name="password" required />
         <div class="invalid-feedback">Password is required to Reflect changes!!</div>
         <div class="valid-feedback">Looks good!</div>

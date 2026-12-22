@@ -1,12 +1,15 @@
-*{
-    font-family: "DM Sans", sans-serif;
-letter-spacing: -0.03em;
+body {
+  font-family: "Inter", sans-serif;
+  background: linear-gradient(135deg, #f5f7fa, #e4ecf5);
+  color: #111827;
 }
+
 .sn-navbar {
     position: sticky;
     top: 0;
     width: 100%;
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid #e5e7eb;
     z-index: 1000;
   }
@@ -15,8 +18,8 @@ letter-spacing: -0.03em;
     max-width: 1280px;
     margin: 0 auto;
     padding: 0 24px;
-    height: 64px;
-  
+    height: 68px;
+    gap: 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -25,19 +28,20 @@ letter-spacing: -0.03em;
   /* Logo */
   .sn-logo {
     font-family: "Poppins", sans-serif;
-    font-size: 1.55rem;
-    font-weight: 500;
+    font-size: 1.45rem;
+    font-weight: 600;
     letter-spacing: -0.02em;
     color: #ef4444;
     text-decoration: none;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    flex-shrink: 0;
   }
 
   .sn-logo span {
     color: #111827;
-    font-weight: 600;
+    font-weight: 700;
   }
   
   /* Center search */
@@ -45,90 +49,167 @@ letter-spacing: -0.03em;
     flex: 1;
     display: flex;
     justify-content: center;
+    min-width: 0;
   }
   
   .sn-search {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 16px;
+    padding: 5px 6px 5px 18px;
     border-radius: 999px;
     border: 1px solid #e5e7eb;
     font-size: 14px;
-    font-weight: 600;
     background: #ffffff;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    width: 100%;
+    max-width: 400px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
-  
-  .sn-dot {
-    width: 4px;
-    height: 4px;
-    background: #9ca3af;
+
+  .sn-search:focus-within {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+  }
+
+  .sn-search-input {
+    border: none;
+    outline: none;
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #111827;
+    background: transparent;
+    padding: 4px 0;
+  }
+
+  .sn-search-input::placeholder {
+    color: #6b7280;
+    font-weight: 500;
+  }
+
+  .sn-search-btn {
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
+    border: none;
+    background: #ef4444;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .sn-search-btn:hover {
+    background: #dc2626;
+    transform: scale(1.04);
   }
   
   /* Right */
   .sn-nav-right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    flex-shrink: 0;
   }
   
   .sn-host {
-    padding: 8px 14px;
+    padding: 8px 15px;
     border-radius: 999px;
     text-decoration: none;
+    font-size: 0.92rem;
     font-weight: 600;
     color: #111827;
+    transition: background 0.2s ease;
   }
   
   .sn-host:hover {
     background: #f3f4f6;
+    color: #111827;
   }
   
   .sn-profile {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     background: #f3f4f6;
+    border: 1px solid #e5e7eb;
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
   }
-  @media (max-width: 480px) {
 
-    /* Hide middle search */
-    .sn-nav-center {
-      display: none;
+  .sn-profile:hover {
+    background: #e5e7eb;
+    border-color: #d1d5db;
+  }
+
+  .sn-profile a {
+    color: #111827;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Flash notifications */
+  .sn-flash-container {
+    max-width: 1280px;
+    margin: 1rem auto 0;
+    padding: 0 24px;
+  }
+
+  .sn-flash {
+    border-radius: 14px;
+    border: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    font-size: 0.92rem;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+
+  @media (max-width: 768px) {
+    .sn-nav-inner {
+      flex-wrap: wrap;
+      height: auto;
+      padding: 12px 16px;
+      gap: 10px;
     }
-  
-    /* Keep Login visible and make it look like a button */
+
+    .sn-nav-center {
+      order: 3;
+      flex: 1 1 100%;
+    }
+
+    .sn-search {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .sn-logo {
+      font-size: 1.3rem;
+    }
+
     .sn-host {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 14px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
       background: #f3f4f6;
     }
-  
-    /* Navbar spacing */
-    .sn-nav-inner {
-      padding: 0 16px;
-      height: 64px;
-    }
-  
-    /* Logo slightly bigger */
-    .sn-logo {
-      font-size: 1.5rem;
-    }
-  
-    /* Profile slightly bigger */
+
     .sn-profile {
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
+    }
+
+    .sn-flash-container {
+      padding: 0 16px;
     }
   }

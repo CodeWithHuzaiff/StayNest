@@ -2,7 +2,7 @@
 .sn-footer {
     background-color: #f9fafb;
     border-top: 1px solid #e5e7eb;
-    margin-top: 3rem;
+    margin-top: 0;
   }
   
   .sn-footer .sn-footer-inner {
@@ -47,12 +47,33 @@
     color: #4d4e50;
   }
   
+  /* ================= Footer Links ================= */
+  .footer-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: #9ca3af;
+  }
+
+  .footer-links a {
+    color: #374151;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .footer-links a:hover {
+    color: #ef4444;
+  }
+
   /* ================= Caption ================= */
   .caption {
     text-align: center;
     font-size: 0.8rem;
     color: #6b7280;
-    padding-top: 1rem;
+    padding-top: 0;
   }
   .caption p a{
     text-decoration: none;

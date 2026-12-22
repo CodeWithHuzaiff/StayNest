@@ -27,7 +27,12 @@ app.set("view engine", "ejs");
 app.engine("ejs", ejsMate);
 app.set("views", path.join(__dirname, "views"));
 
-app.use(express.static(path.join(__dirname, "public"), { maxAge: "1d" }));
+const isProduction = process.env.NODE_ENV === "production";
+app.use(
+  express.static(path.join(__dirname, "public"), {
+    maxAge: isProduction ? "1d" : 0,
+  })
+);
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 
@@ -75,6 +80,7 @@ app.use((req,res,next)=>{
   res.locals.success=req.flash("success");
   res.locals.error=req.flash("error");
   res.locals.currentUser=req.user;
+  res.locals.searchQuery = typeof req.query.q === "string" ? req.query.q.trim() : "";
   next();
 })
 
@@ -83,6 +89,10 @@ app.use("/listings",listingRouter);
 app.use("/listings/:id/review",reviewsRouter);
 app.use("/profile",profileRouter);
 app.use("/",userRouter);
+
+app.get("/about", (req, res) => {
+  res.render("about.ejs");
+});
 
 app.get("/", (req, res) => {
   res.redirect("/listings");

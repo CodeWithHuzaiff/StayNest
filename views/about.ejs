@@ -1,0 +1,92 @@
+<% layout('layouts/boilerplate') %>
+<% block('styles').append('<link rel="stylesheet" href="/css/about.css?v=1" />') %>
+
+<section class="about-page">
+  <div class="about-container">
+    <div class="about-hero">
+      <div class="about-badge">
+        <i class="fa-solid fa-house-circle-check"></i>
+      </div>
+      <h1>About StayNest</h1>
+      <p class="about-subtitle">
+        StayNest is an Airbnb-inspired full-stack web application built with Node.js,
+        Express, and MongoDB to explore real-world backend architecture, RESTful routing,
+        authentication, and clean user experiences.
+      </p>
+      <div class="about-actions">
+        <a href="/listings" class="about-btn-primary">Explore Listings</a>
+        <a
+          href="https://github.com/CodeWithHuzaiff/StayNest"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="about-btn-secondary"
+        >
+          <i class="fa-brands fa-github"></i> View Source
+        </a>
+      </div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <h2><i class="fa-solid fa-sparkles"></i> Key Features</h2>
+        <ul class="about-features">
+          <li>
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Full CRUD for property listings with ownership-based permissions</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Search listings by title, city, or country with paginated results</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Cloud image uploads powered by Multer and Cloudinary</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Interactive Mapbox maps with automatic location geocoding</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Reviews and star ratings attached to each listing</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Passport.js authentication with password-verified profile editing</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Joi server-side validation, flash alerts, and centralized error handling</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="about-card">
+        <h2><i class="fa-solid fa-layer-group"></i> Tech Stack</h2>
+        <div class="tech-pills">
+          <span class="tech-pill">Node.js</span>
+          <span class="tech-pill">Express 5</span>
+          <span class="tech-pill">MongoDB &amp; Mongoose</span>
+          <span class="tech-pill">EJS &amp; EJS-Mate</span>
+          <span class="tech-pill">Passport.js</span>
+          <span class="tech-pill">MongoDB Sessions</span>
+          <span class="tech-pill">Joi Validation</span>
+          <span class="tech-pill">Cloudinary</span>
+          <span class="tech-pill">Mapbox GL JS</span>
+          <span class="tech-pill">Bootstrap 5</span>
+        </div>
+
+        <div class="about-creator">
+          <h3>Built by Mohammad Huzaif</h3>
+          <p>
+            Created as a hands-on full-stack project focused on RESTful design,
+            MongoDB schema modeling, validation, security, and backend debugging.
+          </p>
+          <a href="/profile/contacts" class="about-contact-link">
+            Get in touch <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

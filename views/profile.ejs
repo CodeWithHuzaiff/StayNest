@@ -1,4 +1,5 @@
 <% layout('layouts/boilerplate') %>
+<% block('styles').append('<link rel="stylesheet" href="/css/profile.css?v=2" />') %>
 
 <div class="profile-page">
   <div class="profile-card">
@@ -7,29 +8,34 @@
       👤
     </div>
 
-    <p class="name">
-      <%= currentUser ? currentUser.username : "Guest User" %>
+    <p class="profile-name">
+      <%= user ? (user.name || user.username) : "Guest User" %>
     </p>
     <div class="profile-info">
       <div class="info-row">
+        <span>Username</span>
+        <p><%= user ? user.username : "" %></p>
+      </div>
+
+      <div class="info-row">
         <span>Email</span>
-        <p><%= currentUser ? currentUser.email : "" %></p>
+        <p><%= user ? user.email : "" %></p>
       </div>
 
       <div class="info-row">
         <span>Phone</span>
-        <p><%=user.phone%></p>
+        <p><%= (user && user.phone) || "--not added--" %></p>
       </div>
 
       <div class="info-row">
         <span>Location</span>
-        <p><%=user.location  || "--unknown--"%></p>
+        <p><%= (user && user.location) || "--unknown--" %></p>
       </div>
     </div>
 
     <div class="profile-actions">
-      <a href="/listings" class="btn-secondary">View Listings</a>
-      <a href="/profile/edit/<%=user._id %>" class="btn-primary">Edit Profile</a>
+      <a href="/listings" class="profile-btn-secondary">View Listings</a>
+      <a href="/profile/edit" class="profile-btn-primary">Edit Profile</a>
     </div>
 
   </div>

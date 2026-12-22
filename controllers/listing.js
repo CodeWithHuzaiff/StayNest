@@ -6,12 +6,43 @@ const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
+const LISTINGS_PER_PAGE = 9;
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 // INDEX
 module.exports.index = async (req, res) => {
-  const listings = await Listing.find()
+  const searchQuery = typeof req.query.q === "string" ? req.query.q.trim() : "";
+  const rawPage = parseInt(req.query.page, 10);
+  let page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+
+  const filter = {};
+  if (searchQuery) {
+    const regex = new RegExp(escapeRegex(searchQuery), "i");
+    filter.$or = [{ title: regex }, { location: regex }, { country: regex }];
+  }
+
+  const totalListings = await Listing.countDocuments(filter);
+  const totalPages = Math.max(1, Math.ceil(totalListings / LISTINGS_PER_PAGE));
+  if (page > totalPages) {
+    page = totalPages;
+  }
+
+  const listings = await Listing.find(filter)
     .select("title description price location country image author")
+    .skip((page - 1) * LISTINGS_PER_PAGE)
+    .limit(LISTINGS_PER_PAGE)
     .lean();
-  res.render("index.ejs", { listings });
+
+  res.render("index.ejs", {
+    listings,
+    currentPage: page,
+    totalPages,
+    totalListings,
+    searchQuery,
+  });
 };
 
 // NEW
