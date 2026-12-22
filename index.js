@@ -23,6 +23,7 @@ const userRouter=require("./routes/user.js");
 
 const app = express();
 
+app.set("trust proxy", 1);
 app.set("view engine", "ejs");
 app.engine("ejs", ejsMate);
 app.set("views", path.join(__dirname, "views"));
@@ -40,8 +41,35 @@ const dbUrl = process.env.ATLASDB_URL;
 
 const PORT = process.env.PORT || 8080;
 
+// Reuse MongoDB connection across serverless invocations (Atlas M0 friendly)
+let cachedConn = global._mongooseConn;
+if (!cachedConn) {
+  cachedConn = global._mongooseConn = { conn: null, promise: null };
+}
+
+async function connectDB() {
+  if (cachedConn.conn) return cachedConn.conn;
+  if (!cachedConn.promise) {
+    cachedConn.promise = mongoose.connect(dbUrl).catch((err) => {
+      cachedConn.promise = null;
+      throw err;
+    });
+  }
+  cachedConn.conn = await cachedConn.promise;
+  return cachedConn.conn;
+}
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 const store = MongoStore.create({
-  mongoUrl: dbUrl,
+  clientPromise: connectDB().then((m) => m.connection.getClient()),
   crypto: {
     secret: process.env.SECRET,
   },
@@ -59,6 +87,8 @@ const sessionOptions = {
   cookie: {
     maxAge: 7 * 24 * 60 * 60 * 1000,
     httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax",
   },
 };
 
@@ -105,16 +135,19 @@ app.use((req, res, next) => {
 });
 
 
-//Global error handler
-
+// Global error handler
 app.use((err, req, res, next) => {
+  if (err && err.code === "LIMIT_FILE_SIZE") {
+    req.flash("error", "Image must be 4 MB or smaller.");
+    return res.redirect(req.get("Referer") || "/listings");
+  }
   const { status = 500, message = "Something went wrong" } = err;
   res.status(status).render("error.ejs", { message });
 });
 
 async function startServer() {
   try {
-    await mongoose.connect(dbUrl);
+    await connectDB();
     console.log("MongoDB Atlas connected");
 
     app.listen(PORT, () => {
@@ -126,5 +159,9 @@ async function startServer() {
   }
 }
 
-startServer();
+module.exports = app;
+
+if (require.main === module) {
+  startServer();
+}
 

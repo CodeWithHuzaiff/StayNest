@@ -1,6 +1,6 @@
 {
-  "engine": {
-    "node": "20.19.6"
+  "engines": {
+    "node": ">=20"
   },
   "name": "airbnb-rep",
   "version": "1.0.0",
