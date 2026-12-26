@@ -1,0 +1,113 @@
+<% layout('layouts/boilerplate') %>
+<% block('styles').append('<link rel="stylesheet" href="/css/admin.css?v=1" />') %>
+
+<section class="admin-page">
+  <div class="admin-container">
+    <div class="admin-header">
+      <div>
+        <span class="admin-pill"><i class="fa-solid fa-shield-halved"></i> Admin Only</span>
+        <h1>Dashboard Overview</h1>
+        <p class="admin-subtitle">
+          Registered accounts, active session count, and listing ownership.
+          Passwords are hashed and salted by Passport.js and are never stored or displayed.
+        </p>
+      </div>
+      <a href="/listings" class="admin-back-btn">
+        <i class="fa-solid fa-arrow-left"></i> Back to Listings
+      </a>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-card">
+        <span class="stat-label">Registered Users</span>
+        <strong class="stat-value"><%= stats.totalUsers %></strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Total Listings</span>
+        <strong class="stat-value"><%= stats.totalListings %></strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Total Reviews</span>
+        <strong class="stat-value"><%= stats.totalReviews %></strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Active Sessions</span>
+        <strong class="stat-value"><%= stats.activeSessions != null ? stats.activeSessions : "—" %></strong>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h2>Users &amp; Their Listings</h2>
+
+      <% if (!userRows.length) { %>
+      <div class="admin-empty">No registered users yet.</div>
+      <% } else { %>
+      <div class="admin-user-list">
+        <% for (const u of userRows) { %>
+        <article class="admin-user-card">
+          <div class="admin-user-top">
+            <div class="admin-user-identity">
+              <div class="admin-avatar">
+                <%= (u.name || u.username || "?").charAt(0).toUpperCase() %>
+              </div>
+              <div>
+                <h3><%= u.name ? `${u.name} (@${u.username})` : u.username %></h3>
+                <div class="admin-user-meta">
+                  <span><i class="fa-regular fa-envelope"></i> <%= u.email %></span>
+                  <% if (u.phone) { %>
+                  <span><i class="fa-solid fa-phone"></i> <%= u.phone %></span>
+                  <% } %>
+                  <% if (u.location) { %>
+                  <span><i class="fa-solid fa-location-dot"></i> <%= u.location %></span>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+            <span class="listing-count-badge">
+              <%= u.listings.length %> <%= u.listings.length === 1 ? "listing" : "listings" %>
+            </span>
+          </div>
+
+          <% if (u.listings.length) { %>
+          <ul class="admin-listing-items">
+            <% for (const l of u.listings) { %>
+            <li>
+              <a href="/listings/<%= l._id %>" class="admin-listing-link">
+                <span class="admin-listing-title"><%= l.title %></span>
+                <span class="admin-listing-details">
+                  <%= l.location %>, <%= l.country %> · ₹ <%= l.price != null ? l.price.toLocaleString("en-IN") : "N/A" %>
+                </span>
+              </a>
+            </li>
+            <% } %>
+          </ul>
+          <% } else { %>
+          <p class="admin-no-listings">No listings created yet.</p>
+          <% } %>
+        </article>
+        <% } %>
+      </div>
+      <% } %>
+    </div>
+
+    <% if (orphanListings.length) { %>
+    <div class="admin-section">
+      <h2>Listings Without a Matching Author (<%= orphanListings.length %>)</h2>
+      <div class="admin-user-card">
+        <ul class="admin-listing-items">
+          <% for (const l of orphanListings) { %>
+          <li>
+            <a href="/listings/<%= l._id %>" class="admin-listing-link">
+              <span class="admin-listing-title"><%= l.title %></span>
+              <span class="admin-listing-details">
+                <%= l.location %>, <%= l.country %> · ₹ <%= l.price != null ? l.price.toLocaleString("en-IN") : "N/A" %>
+              </span>
+            </a>
+          </li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</section>

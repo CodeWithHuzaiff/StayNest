@@ -75,3 +75,25 @@ module.exports.isReviewAuthor = async (req, res, next) => {
   }
   next();
 };
+
+function getAdminEmails() {
+  const raw = process.env.ADMIN_EMAIL || "";
+  return raw
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+module.exports.isAdminUser = (user) => {
+  if (!user || !user.email) return false;
+  const adminEmails = getAdminEmails();
+  if (adminEmails.length === 0) return false;
+  return adminEmails.includes(String(user.email).trim().toLowerCase());
+};
+
+module.exports.isAdmin = (req, res, next) => {
+  if (!module.exports.isAdminUser(req.user)) {
+    return next(new ExpressError(403, "Access denied. Admins only."));
+  }
+  next();
+};

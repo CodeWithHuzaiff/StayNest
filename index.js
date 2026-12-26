@@ -7,6 +7,7 @@ const methodOverride = require("method-override");
 const path = require("path");
 const ejsMate = require("ejs-mate");
 const ExpressError = require("./utils/ExpressError.js");
+const { isAdminUser } = require("./utils/middleware.js");
 
 const session=require("express-session");
 const MongoStore = require("connect-mongo").default;
@@ -20,6 +21,7 @@ const listingRouter=require("./routes/listing.js");
 const reviewsRouter=require("./routes/review.js");
 const profileRouter=require("./routes/profile.js");
 const userRouter=require("./routes/user.js");
+const adminRouter = require("./routes/admin.js");
 
 const app = express();
 
@@ -110,6 +112,7 @@ app.use((req,res,next)=>{
   res.locals.success=req.flash("success");
   res.locals.error=req.flash("error");
   res.locals.currentUser=req.user;
+  res.locals.isAdmin = isAdminUser(req.user);
   res.locals.searchQuery = typeof req.query.q === "string" ? req.query.q.trim() : "";
   next();
 })
@@ -118,6 +121,7 @@ app.use((req,res,next)=>{
 app.use("/listings",listingRouter);
 app.use("/listings/:id/review",reviewsRouter);
 app.use("/profile",profileRouter);
+app.use("/admin", adminRouter);
 app.use("/",userRouter);
 
 app.get("/about", (req, res) => {
